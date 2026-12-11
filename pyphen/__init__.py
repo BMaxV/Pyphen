@@ -268,6 +268,36 @@ class Pyphen:
             if len(w1) <= width:
                 return w1 + hyphen, w2
 
+    def paragraph_wrap(self, paragraph, width, hyphen='-'):
+        """Be a better textwrap.wrap, with hyphens.
+
+        :param word: unicode string of the word to hyphenate
+        :param width: maximum length of the first part
+        :param hyphen: unicode string used as hyphen character
+
+        Returns a list of lines meeting the width requirement.
+        If the paragraph is short enough, it will return a list with one element containing the "paragraph".
+        """
+        if len(paragraph) < width:
+            return [paragraph]
+            
+        paragraphlist = []
+        while len(paragraph) > width:
+            line, rest = self.wrap(paragraph,width,hyphen)
+            
+            # when given paragraphs and not words, pyphen would insert hyphens after spaces without need.
+            # which, idc about the reason we can fix by doing this:
+            if line[-2]==" ":
+                line = line[:-2]
+            paragraphlist.append(line)
+            paragraph = rest
+        
+        # final bit would fail the condition, has to be added.
+        paragraphlist.append(rest)
+            
+        return paragraphlist
+        
+
     def inserted(self, word, hyphen='-'):
         """Get the word as a string with all the possible hyphens inserted.
 
